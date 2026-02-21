@@ -6,81 +6,86 @@
     <title>Web Provider Tycoon</title>
     <style>
         :root {
-            --bg-blue: #003366;
-            --glass: rgba(255, 255, 255, 0.1);
+            --bg-blue: #001f3f;
             --accent: #00d4ff;
+            --error: #ff4b4b;
         }
 
         body, html {
             margin: 0; padding: 0; width: 100%; height: 100%;
-            overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden; font-family: 'Segoe UI', sans-serif;
             background: linear-gradient(180deg, #001f3f 0%, #003366 100%);
             color: white;
         }
 
-        /* Animação das Bolhas */
+        /* Bolhas */
         .bubble {
             position: absolute; bottom: -100px;
             background: rgba(255, 255, 255, 0.2);
             border-radius: 50%;
-            animation: rise 10s infinite ease-in;
+            animation: rise 8s infinite ease-in;
             pointer-events: none;
         }
-
         @keyframes rise {
             0% { transform: translateY(0) scale(1); opacity: 0; }
             50% { opacity: 0.5; }
             100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
         }
 
-        /* Container Principal (Deitado) */
         #setup-screen {
             display: flex; flex-direction: column; align-items: center; justify-content: center;
             height: 100vh; z-index: 10; position: relative;
         }
 
         .glass-panel {
-            background: var(--glass); backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px);
             border: 1px solid rgba(255,255,255,0.2);
-            padding: 20px; border-radius: 15px; width: 80%; max-width: 600px;
-            text-align: center; box-shadow: 0 8px 32px 0 rgba(0,0,0,0.37);
+            padding: 30px; border-radius: 20px; width: 85%; max-width: 550px;
+            text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.5);
         }
 
         input {
-            width: 80%; padding: 12px; margin: 15px 0;
-            background: rgba(0,0,0,0.3); border: 1px solid var(--accent);
-            color: white; border-radius: 8px; text-align: center; font-size: 1.1em;
+            width: 90%; padding: 15px; margin: 10px 0;
+            background: rgba(0,0,0,0.4); border: 2px solid var(--accent);
+            color: white; border-radius: 10px; text-align: center; font-size: 1.2em;
+            transition: 0.3s; outline: none;
         }
 
-        .cloud-grid {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 15px;
+        input.invalid { border-color: var(--error); animation: shake 0.4s; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
         }
+
+        .cloud-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 20px; }
 
         .cloud-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid white;
-            color: white; padding: 10px; border-radius: 8px; cursor: pointer;
-            transition: all 0.3s; font-size: 0.8em;
+            background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.3);
+            color: white; padding: 15px 5px; border-radius: 12px; cursor: pointer;
+            transition: 0.3s; font-size: 0.85em; font-weight: bold;
         }
 
-        .cloud-btn:hover { background: var(--accent); color: #001f3f; transform: translateY(-3px); }
+        .cloud-btn:active { transform: scale(0.95); }
+        .cloud-btn:hover { background: var(--accent); color: #001f3f; border-color: var(--accent); }
 
-        /* Barra de Carregamento */
+        /* Tela de Loading */
         #loading-screen {
             display: none; flex-direction: column; align-items: center; justify-content: center;
-            height: 100vh; width: 100%; position: absolute; top: 0; left: 0; background: #001f3f; z-index: 20;
+            height: 100vh; width: 100%; position: absolute; top: 0; left: 0; 
+            background: var(--bg-blue); z-index: 100;
         }
 
         .progress-container {
-            width: 60%; height: 10px; background: rgba(255,255,255,0.1);
-            border-radius: 5px; overflow: hidden; margin-top: 20px;
+            width: 70%; height: 12px; background: rgba(255,255,255,0.1);
+            border-radius: 6px; overflow: hidden; margin: 20px 0;
         }
 
         .progress-bar {
             width: 0%; height: 100%; background: var(--accent);
-            box-shadow: 0 0 15px var(--accent); transition: width 0.1s;
+            box-shadow: 0 0 20px var(--accent);
         }
-
-        .loading-text { font-family: monospace; letter-spacing: 3px; font-size: 1.2em; }
     </style>
 </head>
 <body>
@@ -89,68 +94,86 @@
 
     <div id="setup-screen">
         <div class="glass-panel">
-            <h2 style="margin-top:0; color: var(--accent);">NOME DA HOLDING</h2>
-            <input type="text" id="companyName" placeholder="Ex: NDJ Global" maxlength="15">
+            <h1 style="margin: 0 0 10px 0; font-size: 1.5em; color: var(--accent);">WEB PROVIDER TYCOON</h1>
+            <p style="font-size: 0.9em; opacity: 0.8;">Identifique sua nova Holding:</p>
             
-            <p>Selecione seu Cluster Inicial:</p>
+            <input type="text" id="companyName" placeholder="NOME DA EMPRESA" autocomplete="off">
+            
+            <p style="margin-top: 20px; font-size: 0.9em;">Escolha seu Provedor Inicial:</p>
             <div class="cloud-grid">
-                <button class="cloud-btn" onclick="iniciarJogo('FireCloud')">🔥 FIRECLOUD<br><small>Velocidade++</small></button>
-                <button class="cloud-btn" onclick="iniciarJogo('GolCloud')">💰 GOLCLOUD<br><small>Lucro++</small></button>
-                <button class="cloud-btn" onclick="iniciarJogo('RedeCloud')">🌐 REDECLOUD<br><small>Usuários++</small></button>
+                <button class="cloud-btn" onclick="validarEIniciar('FireCloud')">🔥 FIRECLOUD<br><small>Velocidade</small></button>
+                <button class="cloud-btn" onclick="validarEIniciar('GolCloud')">💰 GOLCLOUD<br><small>Lucro +15%</small></button>
+                <button class="cloud-btn" onclick="validarEIniciar('RedeCloud')">🌐 REDECLOUD<br><small>Usuários</small></button>
             </div>
         </div>
     </div>
 
     <div id="loading-screen">
-        <div class="loading-text">ALOCANDO RECURSOS...</div>
+        <div style="letter-spacing: 5px; font-weight: bold;" id="loading-msg">INICIALIZANDO CLUSTER...</div>
         <div class="progress-container">
             <div class="progress-bar" id="bar"></div>
         </div>
-        <div id="percent" style="margin-top: 10px;">0%</div>
+        <div id="percent" style="font-family: monospace; font-size: 1.5em;">0%</div>
     </div>
 
     <script>
-        // Criar bolhas dinamicamente
+        // Gerador de bolhas
         const container = document.getElementById('bubbles-container');
-        for(let i=0; i<20; i++) {
+        for(let i=0; i<15; i++) {
             let b = document.createElement('div');
             b.className = 'bubble';
-            let size = Math.random() * 60 + 20 + 'px';
+            let size = Math.random() * 50 + 20 + 'px';
             b.style.width = size; b.style.height = size;
             b.style.left = Math.random() * 100 + 'vw';
-            b.style.animationDuration = Math.random() * 5 + 5 + 's';
+            b.style.animationDuration = Math.random() * 4 + 6 + 's';
             b.style.animationDelay = Math.random() * 5 + 's';
             container.appendChild(b);
         }
 
-        function iniciarJogo(provedor) {
-            const nome = document.getElementById('companyName').value || "Nova Empresa";
-            
-            // Troca de tela
+        function validarEIniciar(provedor) {
+            const input = document.getElementById('companyName');
+            const nome = input.value.trim();
+
+            if (nome.length < 3) {
+                input.classList.add('invalid');
+                setTimeout(() => input.classList.remove('invalid'), 400);
+                return;
+            }
+
+            // Iniciar transição para loading
             document.getElementById('setup-screen').style.display = 'none';
             document.getElementById('loading-screen').style.display = 'flex';
 
             let width = 0;
             const bar = document.getElementById('bar');
             const perc = document.getElementById('percent');
+            const msg = document.getElementById('loading-msg');
 
-            // Barra de carregamento "foda"
+            const statusMsgs = ["CONFIGURANDO DNS...", "ALOCANDO SSD...", "LIGANDO FIREWALL...", "QUASE PRONTO..."];
+
             const interval = setInterval(() => {
                 if (width >= 100) {
                     clearInterval(interval);
+                    // SALVAR DADOS
                     localStorage.setItem('tycoon_nome', nome);
                     localStorage.setItem('tycoon_provedor', provedor);
-                    // Aqui você redireciona:
-                    // window.location.href = 'jogo.html'; 
-                    alert('Setup Concluído! Redirecionando para o jogo principal...');
+                    localStorage.setItem('tycoon_save_exists', 'true');
+                    
+                    // REDIRECIONAMENTO REAL
+                    window.location.href = 'jogo.html'; 
                 } else {
-                    // Simula um carregamento irregular (mais realista)
-                    width += Math.random() * 3;
+                    width += Math.random() * 4;
                     if(width > 100) width = 100;
+                    
                     bar.style.width = width + '%';
                     perc.innerText = Math.floor(width) + '%';
+
+                    if(width > 25) msg.innerText = statusMsgs[0];
+                    if(width > 50) msg.innerText = statusMsgs[1];
+                    if(width > 75) msg.innerText = statusMsgs[2];
+                    if(width > 90) msg.innerText = statusMsgs[3];
                 }
-            }, 50);
+            }, 60);
         }
     </script>
 </body>
